@@ -27,4 +27,4 @@ locally in the same container.
 Source and data: <https://github.com/ncsu-geoforall-lab/geohazards-workshop>,
 archived on Zenodo at <https://doi.org/10.5281/zenodo.23698906>.
 
-![](images/geohazards_workshop.jpg){.preview-image}
+![](images/geohazards_workshop.webp){.preview-image}
