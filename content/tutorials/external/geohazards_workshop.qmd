@@ -1,0 +1,30 @@
+---
+title: "Geohazard Change Detection for Emergency Management with GRASS"
+date: 2026-11-02
+author: Corey T. White
+format:
+  html:
+    toc: true
+    code-tools: true
+    code-copy: true
+    code-fold: false
+categories: [external, intermediate, Python, terrain, lidar, hydrology]
+description: Workshop taught at FOSS4G NA 2026 building an uncertainty-aware lidar change detection workflow in GRASS for a burned watershed.
+execute:
+  eval: false
+---
+
+Repeat lidar shows how wildfire and the storms that follow it reshape a watershed.
+This hands-on workshop, taught at FOSS4G NA 2026 in Sacramento, builds an
+uncertainty-aware change detection workflow in GRASS with the r.dem toolset.
+It runs on Humbug Creek, California, which burned in the 2022 McKinney Fire and
+was hit four days later by a storm on the burn scar. The Jupyter notebooks use
+the `grass.tools` Python API and run in a browser through GitHub Codespaces, or
+locally in the same container.
+
+<https://ncsu-geoforall-lab.github.io/geohazards-workshop/>
+
+Source and data: <https://github.com/ncsu-geoforall-lab/geohazards-workshop>,
+archived on Zenodo at <https://doi.org/10.5281/zenodo.23698906>.
+
+![](images/geohazards_workshop.webp){.preview-image}
