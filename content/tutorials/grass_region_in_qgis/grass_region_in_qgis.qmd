@@ -1,0 +1,150 @@
+---
+title: "Set the extent and cell size of GRASS tools in QGIS"
+author: "Rajveer Bishnoi"
+date: 2026-11-23
+date-modified: today
+lightbox: true
+format:
+  html:
+    toc: true
+    code-tools: true
+    code-copy: true
+    code-fold: false
+categories: [beginner, GUI, QGIS, raster]
+description: Control the extent and cell size QGIS uses when it runs GRASS tools, and avoid outputs at a resolution you did not ask for.
+execute:
+  eval: false
+---
+
+GRASS raster tools compute everything inside a
+[computational region](../get_started/fast_track.qmd#step-5-set-the-computational-region):
+an extent and a cell size. When you run a GRASS tool from the QGIS Processing
+Toolbox, QGIS sets this region for you with a
+[g.region](https://grass.osgeo.org/grass-stable/manuals/g.region.html)
+command just before the tool runs. You can see it in the **Log** tab of the
+tool dialog, in the line that starts with `g.region n=`.
+
+The
+[QGIS user manual](https://docs.qgis.org/latest/en/docs/user_manual/processing/3rdParty.html#grass)
+says the region can be set manually or taken from the extent of the input
+layers. It does not say where these settings are, which one QGIS uses by
+default, or how it picks the cell size. This tutorial shows what QGIS picks
+when you leave the defaults, and how to choose the extent and cell size
+yourself. If you have not run a GRASS tool from QGIS before, start with
+[Use GRASS tools in QGIS](../grass_tools_in_qgis/grass_tools_in_qgis.qmd).
+
+## Get the data
+
+Both layers come from the
+[QGIS training data](https://github.com/qgis/QGIS-Training-Data):
+
+- [SRTM.tif](https://github.com/qgis/QGIS-Training-Data/raw/master/exercise_data/more_analysis/DEM/SRTM.tif),
+  an elevation model around Cape Town in EPSG:4326 (longitude and latitude
+  in degrees).
+- The Western Cape boundaries, a shapefile in EPSG:32733 (UTM zone 33S, in
+  meters). Save its four files in the same folder. Right-click each link and
+  save it, because clicking the .prj link only shows its text in the browser:
+  [.shp](https://github.com/qgis/QGIS-Training-Data/raw/master/exercise_data/more_analysis/admin_boundaries/Western_Cape_UTM33S.shp),
+  [.shx](https://github.com/qgis/QGIS-Training-Data/raw/master/exercise_data/more_analysis/admin_boundaries/Western_Cape_UTM33S.shx),
+  [.dbf](https://github.com/qgis/QGIS-Training-Data/raw/master/exercise_data/more_analysis/admin_boundaries/Western_Cape_UTM33S.dbf) and
+  [.prj](https://github.com/qgis/QGIS-Training-Data/raw/master/exercise_data/more_analysis/admin_boundaries/Western_Cape_UTM33S.prj).
+
+Add SRTM.tif with **Layer ‣ Add Layer ‣ Add Raster Layer…** and the .shp
+file with **Layer ‣ Add Layer ‣ Add Vector Layer…**.
+
+The two layers use different CRSs, so use each one in its own tool, as this
+tutorial does. QGIS does not reproject the inputs of a GRASS tool. A layer in
+a different CRS from the first input ends up in the wrong place, and the tool
+leaves it out or fails.
+
+## Where the settings are
+
+The region settings are in the **Advanced Parameters** group of a GRASS
+tool's dialog. Scroll down past the tool's own parameters. The group is just
+above the outputs. If it is closed, click its title to open it. It is not the
+**Advanced** button at the bottom of the dialog.
+
+The group holds two settings:
+
+- **GRASS region extent**, empty ("Not set") by default.
+- **GRASS region cellsize (leave 0 for default)**, 0 by default. Only tools
+  that read or write rasters have it.
+
+![The region settings under Advanced Parameters in r.slope.aspect](images/advanced_parameters.webp){.preview-image}
+
+If you leave them as they are, QGIS uses the combined extent of all input
+layers. For the cell size it takes the cell width of the input raster, or the
+largest cell width when there are several raster inputs, and uses it for the
+cell height too. A tool with no raster input, like `v.to.rast`, gets a cell
+size of 100, in the units of the input layer's CRS.
+
+## Rasterize a vector layer
+
+Search for `v.to.rast` in the Processing Toolbox and open it. Choose the
+Western Cape layer as **Input vector layer**, set **Source of raster values**
+to `val` and leave **Raster value (for use=val)** at 1. Run it with the
+default cell size.
+
+The `g.region` line in the Log ends with `res=100.0`, because there is no
+raster input to take a cell size from. The output covers the whole province
+with 6093 by 4945 cells of about 100 m.
+
+In a CRS that uses degrees, the same default means 100 degrees. That is
+larger than the whole province, so the output is a single cell, and the cell
+is empty if its center is not inside a polygon.
+
+Set **GRASS region cellsize** to the cell size you want, in the units of the
+layer's CRS. With `1000` the output has 609 by 494 cells of about 1 km.
+
+## Compute slope at a coarser cell size
+
+Search for `r.slope.aspect` in the Processing Toolbox, open it and choose
+`SRTM` as **Elevation**. Skip the outputs you do not need, as in
+[Use GRASS tools in QGIS](../grass_tools_in_qgis/grass_tools_in_qgis.qmd).
+The CRS of SRTM.tif uses degrees, so the cell size is in degrees too. Set
+**GRASS region cellsize** to `0.0025`, about three times the input cell size
+of 0.00083 degrees.
+
+The slope comes out as 241 by 368 cells, but the cells are 0.002499 by
+0.002502 degrees, not exactly 0.0025. SRTM.tif is 240.9 cells of 0.0025
+degrees wide and 368.3 high. GRASS keeps the extent, rounds to whole cells
+and changes the cell size a little to fit.
+
+Keep **Do not align the current region to the elevation layer** checked,
+which is the default in QGIS. If you uncheck it, r.slope.aspect uses the cell
+size of the elevation layer and ignores the value you set: the output has the
+723 by 1105 cells of SRTM.tif. If you try this, check it again before you go
+on.
+
+## Work on part of the map
+
+In r.slope.aspect, set **GRASS region cellsize** back to 0 and set
+**GRASS region extent** to a smaller area. You can type it as west, east,
+south, north, for example `18.4,18.6,-34.1,-33.9 [EPSG:4326]`. Keep this
+order and use the units of the input layer, here degrees. QGIS passes the
+four numbers to GRASS without converting them, whatever CRS is in the
+brackets. With another order or another CRS the tool still finishes, but the
+output is empty or far too large.
+
+The arrow at the right of the field opens a list of other ways to set the
+extent. With **Draw on Map Canvas** you drag a rectangle on the map. Move the
+dialog aside first if it covers the map. The rectangle uses the CRS of the
+map, so check that the field ends with `[EPSG:4326]` before you run the tool.
+
+![Ways to set the extent](images/extent_menu.webp)
+
+The Log now shows
+`g.region n=-33.9 s=-34.1 e=18.6 w=18.4 res=0.0008330921078838172`. The
+output has 240 by 240 cells of 0.00083333 degrees, because GRASS fits the
+cell size to the extent, as in the slope section. Its grid starts at 18.4,
+which is not a cell edge of SRTM.tif, so the two grids no longer line up.
+GRASS resamples the elevation to the new grid: each new cell takes the value
+of the SRTM.tif cell under its center.
+
+To keep the cell size you set, choose an extent that divides evenly by it.
+This extent is 0.2 degrees wide and high, so with a cell size of `0.0025` the
+output is exactly 80 by 80 cells of 0.0025 degrees. The grid still does not
+line up with SRTM.tif.
+
+Tested on macOS with QGIS 3.44.15, QGIS 4.2.3 and GRASS 8.5.0. Not tested on
+Windows or Linux.
