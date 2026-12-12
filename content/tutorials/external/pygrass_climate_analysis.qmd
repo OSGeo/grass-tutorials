@@ -1,5 +1,5 @@
 ---
-title: "Climate Analysis with PyGRASS"
+title: "Drought and rainy-season analysis with GRASS and Python"
 date: 2026-11-30
 author: Benny Istanto
 image: images/pygrass_climate_eddi_2015_thumb.webp
